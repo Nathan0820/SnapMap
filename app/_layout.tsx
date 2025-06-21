@@ -1,8 +1,13 @@
 import { Stack } from "expo-router";
 import "./globals.css";
+import React from "react";
 
 export default function RootLayout() {
-  return (<Stack>
-    <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-  </Stack>);
+  return (
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }}/>
+      <Stack.Screen name="auth" options={{ headerShown: false }} />
+      <Stack.Screen name="snappies/[id]" options={{ headerShown: false }} />
+    </Stack>
+  );
 }
