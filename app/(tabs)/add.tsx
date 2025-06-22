@@ -1,13 +1,14 @@
+import { Alert, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { Ionicons } from "@expo/vector-icons";
-import { decode } from "base64-arraybuffer";
-import { ResizeMode, Video } from "expo-av";
-import * as FileSystem from "expo-file-system";
+import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { Alert, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { decode } from "base64-arraybuffer";
+import * as FileSystem from "expo-file-system";
+import { ResizeMode, Video } from "expo-av";
+
 
 
 export default function Add() {
