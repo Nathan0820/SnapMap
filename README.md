@@ -30,8 +30,9 @@ In today's digital age, traditional diaries have largely been replaced by social
 1. React Native/ Expo (Frontend)
 2. Tailwind CSS (Frontend)
 3. Google Maps API (Frontend)
-4. Appwrite (Backend)
-5. Git & Github (Version Control)
+4. Supabase (Authentication & Backend)
+5. Geoapify (Location Image)
+6. Git & Github (Version Control)
 
 ## Development Plan
 
