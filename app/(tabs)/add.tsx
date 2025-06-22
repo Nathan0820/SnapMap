@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase-client";
 import { Ionicons } from "@expo/vector-icons";
 import { decode } from "base64-arraybuffer";
+import { ResizeMode, Video } from "expo-av";
 import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
@@ -15,7 +16,7 @@ export default function Add() {
         id: "",
         title: "",
         description: "",
-        date: new Date().toISOString(),
+        date: new Date().toLocaleString('en-CA', { timeZone: 'Asia/Singapore' }).replace(',', ''),
         location: "",
         longitude: undefined as number | undefined,
         latitude: undefined as number | undefined,
@@ -92,7 +93,7 @@ export default function Add() {
                 id: "",
                 title: "",
                 description: "",
-                date: new Date().toISOString(),
+                date: new Date().toLocaleString('en-CA', { timeZone: 'Asia/Singapore' }).replace(',', ''),
                 location: "",
                 longitude: undefined,
                 latitude: undefined,
@@ -106,7 +107,6 @@ export default function Add() {
         }
     }
 
-    //TODO: show video after user uploaded the video
     return (
         <KeyboardAvoidingView className="flex-1 bg-white" behavior={Platform.OS === "ios" ? "padding" : "height"}>
             <SafeAreaView>
@@ -123,6 +123,7 @@ export default function Add() {
                                 <TextInput 
                                     className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200" 
                                     placeholder="Enter a title" 
+                                    placeholderTextColor="black"
                                     value={snappy.title} 
                                     onChangeText={(title) => setSnappy({ ...snappy, title })} 
                                 />
@@ -133,6 +134,7 @@ export default function Add() {
                                 <TextInput 
                                     className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200 h-32" 
                                     placeholder="Enter a description" 
+                                    placeholderTextColor="black"
                                     multiline={true} 
                                     value={snappy.description} 
                                     onChangeText={(description) => setSnappy({ ...snappy, description })} 
@@ -144,6 +146,7 @@ export default function Add() {
                                 <TextInput 
                                     className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200" 
                                     placeholder="Enter your location" 
+                                    placeholderTextColor="black"
                                     value={snappy.location} 
                                     onChangeText={(location) => setSnappy({ ...snappy, location })} 
                                 />
@@ -152,11 +155,21 @@ export default function Add() {
                             <View className="pb-6">
                                 <Text className="text-lg font-semibold text-gray-900 mb-2">Media</Text>
                                 {media && (
-                                    <Image 
-                                        source={{ uri: media }} 
-                                        className="w-full h-[350px] rounded-lg mb-6"
-                                        resizeMode="cover"
-                                    />
+                                    media.includes('.mp4') ? (
+                                        <Video
+                                            source={{ uri: media }}
+                                            style={{ width: '100%', height: 350, borderRadius: 10, marginBottom: 24 }}
+                                            resizeMode={ResizeMode.COVER}
+                                            isLooping
+                                            shouldPlay
+                                        />
+                                    ) : (
+                                        <Image 
+                                            source={{ uri: media }} 
+                                            className="w-full h-[350px] rounded-lg mb-6"
+                                            resizeMode="cover"
+                                        />
+                                    )
                                 )}
                                 <TouchableOpacity 
                                     className="mb-6 p-3 bg-gray-100 rounded-lg self-start flex-row items-center justify-center"

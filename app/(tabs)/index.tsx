@@ -69,10 +69,12 @@ export default function Index() {
           </Text>
           <Text className="text-lg text-gray-700">Welcome to SnapMap!</Text>
         </View>
-        <Image 
-          source={{ uri: "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png" }} 
-          className="w-16 h-16 rounded-full" 
-        />
+        <TouchableOpacity onPress={() => router.push('/profile')}>
+          <Image 
+            source={{ uri: session?.user?.user_metadata?.avatar_url || require('@/assets/images/profile.png') }} 
+            className="w-16 h-16 rounded-full" 
+          />
+        </TouchableOpacity>
       </View>
       
       <View className="flex-1 px-6 pt-4 bg-white">
@@ -98,7 +100,7 @@ export default function Index() {
               </View>
               <Text className="text-gray-600 mb-3">{item.description}</Text>
               <View className="flex-row justify-between">
-                <Text className="text-xs text-gray-400">{item.date.split('T')[0]}</Text>
+                <Text className="text-xs text-gray-400">{item.date.split(' ')[0]}</Text>
                 <Text className="text-xs text-gray-400">{item.location}</Text>
               </View>
             </TouchableOpacity>

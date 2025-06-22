@@ -1,8 +1,10 @@
 import { supabase } from '@/lib/supabase-client';
+import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Snappy } from '@/types/Snappy';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ResizeMode, Video } from 'expo-av';
+
 
 export default function SnappyDetail() {
   const { id } = useLocalSearchParams();
@@ -34,9 +36,8 @@ export default function SnappyDetail() {
     }
   }
 
-  //TODO: implement edit function to edit title and description
   const editSnappy = () => {
-    Alert.alert("Function not implemented", "Edit function to be created");
+    router.push(`/edit/${id}`);
   };
 
   const fetchSnappies = async () => {
@@ -94,18 +95,32 @@ export default function SnappyDetail() {
 
             <View className="mb-6">
             {snappy.mediaUrl && (
-              <Image 
-                source={{ uri: snappy.mediaUrl }} 
-                className="w-full h-[350px] rounded-lg mb-6"
-                resizeMode="cover"
-              />
+              snappy.mediaUrl.includes('.mp4') ? (
+                <Video
+                  source={{ uri: snappy.mediaUrl }}
+                  style={{ width: '100%', height: 350, borderRadius: 10}}
+                  resizeMode={ResizeMode.CONTAIN}
+                  isLooping
+                  shouldPlay
+                />
+              ) : (
+                <Image 
+                  source={{ uri: snappy.mediaUrl }} 
+                  className="w-full h-[350px] rounded-lg mb-6"
+                  resizeMode="cover"
+                />
+              )
             )}
             </View>
     
             <View className="flex-row justify-between mb-4">
               <Text className="text-xl text-gray-700 mb-4 font-bold">Date</Text>
-              <Text className="text-lg font-medium">{snappy.date.split('T')[0]}</Text>
+              <Text className="text-lg font-medium">{snappy.date.split(' ')[0]}</Text>
             </View>
+            <View className="flex-row justify-between mb-4">
+              <Text className="text-xl text-gray-700 mb-4 font-bold">Time</Text>
+              <Text className="text-lg font-medium">{snappy.date.split(' ')[1]}</Text>
+            </View> 
             <View className="flex-row justify-between mb-4">
               <Text className="text-xl text-gray-700 mb-4 font-bold">Location</Text>
               <Image 
@@ -129,7 +144,7 @@ export default function SnappyDetail() {
               className="flex-1 bg-blue-500 p-4 rounded-lg"
               onPress={editSnappy}
             >
-              <Text className="text-white text-center font-semibold">Edit Memory</Text>
+              <Text className="text-white text-center font-semibold">Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               className="flex-1 bg-red-500 p-4 rounded-lg"

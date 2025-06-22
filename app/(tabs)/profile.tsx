@@ -4,12 +4,13 @@ import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as ImagePicker from 'expo-image-picker';
 
 export default function Profile() {
     const [user, setUser] = useState({
         name: "",
         email: "",
-        avatar: "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+        avatar: require('@/assets/images/profile.png')
     });
 
     async function logout() {
@@ -32,7 +33,7 @@ export default function Profile() {
             setUser({
                 name: user.user_metadata.name || user.email?.split('@')[0],
                 email: user.email || "",
-                avatar: user.user_metadata.avatar_url || "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+                avatar: user.user_metadata.avatar_url || require('@/assets/images/profile.png')
             });
         }
         return;
@@ -57,8 +58,30 @@ export default function Profile() {
         ]);
     };
 
-    //TODO: Implement avatar editing
-    const editAvatar = async () => {};
+    const editAvatar = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 0.6,
+        });
+        if (!result.canceled) {
+            const { data: { user }, error } = await supabase.auth.getUser();
+            if (error) {
+                console.log(error.message);
+                return;
+            }
+            if (user) {
+                const { error } = await supabase.auth.updateUser({ data: { avatar_url: result.assets[0].uri } });
+                if (error) {
+                    console.log(error.message);
+                } else {
+                    Alert.alert("Profile Picture updated", "Your profile picture has been updated.");
+                    fetchUser();
+                }
+            }
+        }
+    };
 
     return (
         <SafeAreaView className="flex-1 bg-white">
@@ -75,7 +98,7 @@ export default function Profile() {
                     className="bg-blue-500 p-2 rounded-full absolute right-44 top-24 z-10"
                     onPress={editAvatar}   
                 >
-                    <Ionicons name="camera" size={20} color="white" />
+                    <Ionicons name="pencil" size={20} color="white" />
                 </TouchableOpacity>
 
                 <Text className="text-lg font-semibold text-gray-900 mb-2">Name</Text>
@@ -96,7 +119,7 @@ export default function Profile() {
                     onPress={logout}
                 >
                     <Ionicons name="log-out" size={24} color="white" />
-                    <Text className="text-white text-lg font-semibold">   LogOut</Text>
+                    <Text className="text-white text-lg font-semibold">   Sign Out</Text>
                 </TouchableOpacity>
             </View>
         </SafeAreaView>

@@ -5,6 +5,7 @@ import Map from "@/components/Map";
 import React from "react";
 import { router } from "expo-router";
 
+//TODO: add pins to the map according to the coordinates of snappies
 export default function MapScreen() {
     return (
         <SafeAreaView className="flex-1 bg-white">
