@@ -1,7 +1,6 @@
-import { Alert, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
-import React, { useState } from "react";
+import { Alert, KeyboardAvoidingView, Platform, SafeAreaView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { TextInput } from "react-native-paper";
 import { supabase } from "@/lib/supabase-client";
 
 export default function Edit() {
@@ -10,11 +9,25 @@ export default function Edit() {
     const [description, setDescription] = useState("");
     const [location, setLocation] = useState("");
 
+    //fetch original data to be edited
+    useEffect(() => {
+        (async () => {
+            const { data, error } = await supabase.from('snappies').select('*').eq('id', id);
+            if (error) {
+                console.log(error);
+                return;
+            }
+            setTitle(data[0].title);
+            setDescription(data[0].description);
+            setLocation(data[0].location);
+        })();
+    }, [id]);
+
 
     const handleEdit = async () => {
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error) {
-            console.log("Error getting user:", error.message);
+            console.log(error);
             return;
         }
 
@@ -24,7 +37,7 @@ export default function Edit() {
                                                            .eq('id', id);
 
         if (updateError) {
-            console.log("Error updating snappy:", updateError.message);
+            console.log(updateError);
             return;
         }
         Alert.alert("Success", "Snappy updated");
@@ -33,54 +46,51 @@ export default function Edit() {
 
     //Additional functions to be implemented: edit media, edit coordinates
     return (
-        <SafeAreaView className="flex-1 bg-white">
-            <View className="p-4">
-                <Text className="text-3xl font-bold">Edit</Text>
-            </View>
-            <View className="px-6 pb-4">
-                <Text className="text-lg font-bold">Title</Text>
-                <TextInput 
-                    mode="outlined" 
-                    label="Enter a new title" 
-                    className="py-4" 
-                    outlineColor="#ddd" 
-                    activeOutlineColor="#007AFF" 
-                    value={title} 
-                    onChangeText={setTitle} 
-                />
-            </View>
-            <View className="px-6 pb-4">
-                <Text className="text-lg font-bold">Description</Text>
-                <TextInput
-                    mode="outlined" 
-                    label="Enter a new description" 
-                    className="py-4" 
-                    outlineColor="#ddd" 
-                    activeOutlineColor="#007AFF" 
-                    value={description} 
-                    onChangeText={setDescription} 
-                />
-            </View>
-            <View className="px-6 pb-4">
-                <Text className="text-lg font-bold">Location</Text>
-                <TextInput
-                    mode="outlined" 
-                    label="Enter a new location" 
-                    className="py-4" 
-                    outlineColor="#ddd" 
-                    activeOutlineColor="#007AFF" 
-                    value={location} 
-                    onChangeText={setLocation} 
-                />
-            </View>
-            <View className="px-6 flex-row gap-3">
-                <TouchableOpacity className="bg-blue-500 rounded-xl justify-center shadow-lg py-4 mt-6 flex-1" onPress={handleEdit}>
-                    <Text className="text-white text-center font-semibold text-lg">Save</Text>
-                </TouchableOpacity>
-                <TouchableOpacity className="bg-red-500 rounded-xl justify-center shadow-lg py-4 mt-6 flex-1" onPress={() => router.back()}>
-                    <Text className="text-white text-center font-semibold text-lg">Cancel</Text>
-                </TouchableOpacity>
-            </View>
-        </SafeAreaView>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
+            <SafeAreaView className="flex-1 bg-white">
+                <View className="p-4">
+                    <Text className="text-3xl font-bold">Edit</Text>
+                </View>
+                <View className="px-6 pb-4">
+                    <Text className="text-lg font-bold">Title</Text>
+                    <TextInput 
+                        className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200"
+                        placeholder="Enter a new title"
+                        placeholderTextColor="black"
+                        value={title} 
+                        onChangeText={setTitle} 
+                    />
+                </View>
+                <View className="px-6 pb-4">
+                    <Text className="text-lg font-bold">Description</Text>
+                    <TextInput
+                        className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200 h-32"
+                        placeholder="Enter a new description"
+                        placeholderTextColor="black"
+                        multiline={true}
+                        value={description} 
+                        onChangeText={setDescription} 
+                    />
+                </View>
+                <View className="px-6 pb-4">
+                    <Text className="text-lg font-bold">Location</Text>
+                    <TextInput
+                        className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200"
+                        placeholder="Enter a new location"
+                        placeholderTextColor="black"
+                        value={location} 
+                        onChangeText={setLocation} 
+                    />
+                </View>
+                <View className="px-6 flex-row gap-3">
+                    <TouchableOpacity className="bg-blue-500 rounded-xl justify-center shadow-lg py-4 mt-6 flex-1" onPress={handleEdit}>
+                        <Text className="text-white text-center font-semibold text-lg">Save</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity className="bg-red-500 rounded-xl justify-center shadow-lg py-4 mt-6 flex-1" onPress={() => router.back()}>
+                        <Text className="text-white text-center font-semibold text-lg">Cancel</Text>
+                    </TouchableOpacity>
+                </View>
+            </SafeAreaView>
+        </KeyboardAvoidingView>
     );
 }

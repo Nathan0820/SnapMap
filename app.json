@@ -45,7 +45,8 @@
         {
           "photosPermission": "Allow SnapMap to access your photos."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

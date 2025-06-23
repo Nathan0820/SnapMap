@@ -19,7 +19,7 @@ export default function Index() {
                                           .eq('user_id', session.user.id)
                                           .order('date', { ascending: false });
     if (error) {
-      console.error("Error:", error);
+      console.error(error);
       return;
     }
     setSnappies(data);

@@ -57,7 +57,8 @@
     "react-native-webview": "13.13.5",
     "react-router-dom": "^7.6.0",
     "tailwindcss": "^3.4.17",
-    "expo-av": "~15.1.6"
+    "expo-av": "~15.1.6",
+    "expo-video": "~2.2.2"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

@@ -1,4 +1,4 @@
-import { Alert, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,8 +8,6 @@ import * as Location from "expo-location";
 import { decode } from "base64-arraybuffer";
 import * as FileSystem from "expo-file-system";
 import { ResizeMode, Video } from "expo-av";
-
-
 
 export default function Add() {
 
@@ -24,6 +22,7 @@ export default function Add() {
         mediaUrl: undefined as string | undefined,
     });
     const [media, setMedia] = useState<string | null>(null);
+    const [isLoadingImage, setIsLoadingImage] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
 
     //get location from user
@@ -52,21 +51,7 @@ export default function Add() {
             quality: 0.6,
         });
         if (!result.canceled) {
-            const { data: { user } } = await supabase.auth.getUser();
-            const img = result.assets[0];
-            const base64 = await FileSystem.readAsStringAsync(img.uri, { encoding: FileSystem.EncodingType.Base64 });
-            const filePath = `${user?.id}/${Date.now()}.${img.type === 'image' ? 'jpg' : 'mp4'}`;
-            const contentType = img.type === 'image' ? 'image/jpg' : 'video/mp4';
-            const { data, error } = await supabase.storage.from('media').upload(filePath, decode(base64), {
-                                                                            contentType,
-                                                                            upsert: true,
-                                                                        });
-            if (error) {
-                Alert.alert("Upload failed", error.message);
-                return;
-            }
-            const { data: publicUrlData } = supabase.storage.from('media').getPublicUrl(data.path);
-            setMedia(publicUrlData.publicUrl);
+            setMedia(result.assets[0].uri);
         }
     };
 
@@ -75,20 +60,46 @@ export default function Add() {
             Alert.alert("Please fill in all fields");
             return;
         }
+
+        if (!media) {
+            Alert.alert("Please choose a media");
+            return;
+        }
+
         setIsUploading(true);
         try {
             const { data: { user } } = await supabase.auth.getUser();
+            let mediaUrl = undefined;
+            if (media) {
+                const base64 = await FileSystem.readAsStringAsync(media, { encoding: FileSystem.EncodingType.Base64 });
+                const filePath = `${user?.id}/${Date.now()}.${media.endsWith('.mp4') ? 'mp4' : 'jpg'}`;
+                const contentType = media.endsWith('.mp4') ? 'video/mp4' : 'image/jpg';
+                const { data, error } = await supabase.storage.from('media').upload(filePath, decode(base64), {
+                                                                                contentType,
+                                                                                upsert: true,
+                                                                            });
+                if (error) {
+                    Alert.alert("Upload failed", error.message);
+                    setIsUploading(false);
+                    return;
+                }
+                const { data: publicUrlData } = supabase.storage.from('media').getPublicUrl(data.path);
+                mediaUrl = publicUrlData.publicUrl;
+            }
+
             const insertSnappy = {
                 ...snappy,
                 id: Date.now().toString(),
                 user_id: user?.id,
-                mediaUrl: media,
+                mediaUrl,
             };
+
             const { error } = await supabase.from('snappies').insert(insertSnappy);
             if (error) {
                 Alert.alert("Error adding Snappy", error.message);
                 return;
             }
+
             //reset
             setSnappy({
                 id: "",
@@ -101,6 +112,7 @@ export default function Add() {
                 mediaUrl: undefined,
             });
             setMedia(null);
+            
             Alert.alert("Snappy added successfully!");
             router.push("/");
         } finally {
@@ -175,9 +187,16 @@ export default function Add() {
                                 <TouchableOpacity 
                                     className="mb-6 p-3 bg-gray-100 rounded-lg self-start flex-row items-center justify-center"
                                     onPress={pickMedia}
+                                    disabled={isLoadingImage}
                                 >
-                                    <Ionicons name="chevron-forward" size={20} />
-                                    <Text className="text-gray-900">  Choose your Media</Text>
+                                    {isLoadingImage ? (
+                                        <ActivityIndicator size="small" color="#0000ff" />
+                                    ) : (
+                                        <>
+                                            <Ionicons name="chevron-forward" size={20} />
+                                            <Text className="text-gray-900">  Choose your Media</Text>
+                                        </>
+                                    )}
                                 </TouchableOpacity>
                             </View>
                         </View>

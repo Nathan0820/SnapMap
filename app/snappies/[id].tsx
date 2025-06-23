@@ -23,13 +23,13 @@ export default function SnappyDetail() {
 
     const { error: storageError } = await supabase.storage.from('media').remove([path]);
     if (storageError) {
-      console.log('Error deleting image from storage:', storageError.message);
+      console.log(storageError);
     }
 
     const { error } = await supabase.from('snappies').delete().eq('id', id);
 
     if (error) {
-      console.log('Error deleting snappy:', error.message);
+      console.log(error);
     } else {
       Alert.alert("Success", "Snappy deleted");
       router.push('/');
@@ -50,7 +50,7 @@ export default function SnappyDetail() {
                                           
     
     if (error) {
-      console.error("Error fetching snappies:", error);
+      console.error(error);
       setSnappy(null);
       return;
     }
@@ -81,19 +81,18 @@ export default function SnappyDetail() {
   return (
     <SafeAreaView className="flex-1 bg-white">
       <ScrollView>
-        <View className="px-6 pt-6 pb-4">
+        <View className="px-6 pt-4 pb-2">
           <TouchableOpacity 
             onPress={() => router.back()}
-            className="mb-6 p-3 bg-gray-100 rounded-lg self-start"
+            className="mb-2 p-3 bg-gray-100 rounded-lg self-start"
           >
-            <Text className="text-base font-medium">← Back to Home</Text>
+            <Text className="font-medium">← Back</Text>
           </TouchableOpacity>
         </View>
 
         <View className="px-6">
-          <Text className="text-3xl font-bold mb-10">{snappy.title}</Text>
-
-            <View className="mb-6">
+          <Text className="text-3xl font-bold mb-6">{snappy.title}</Text>
+            <View className="mb-4">
             {snappy.mediaUrl && (
               snappy.mediaUrl.includes('.mp4') ? (
                 <Video

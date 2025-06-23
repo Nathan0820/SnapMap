@@ -72,7 +72,7 @@ const Auth = () => {
             }
 
         } catch (error) {
-            console.error("Authentication error:", error);
+            console.error(error);
             Alert.alert("Error", "An unexpected error occurred. Please try again later.");
         } finally {
             setLoading(false);

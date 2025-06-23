@@ -16,7 +16,7 @@ export default function Profile() {
     async function logout() {
         const { error } = await supabase.auth.signOut();
         if (error) {
-            console.log(error.message);
+            console.log(error);
         } else {
             Alert.alert("Logged out", "You have successfully logged out.");
             router.replace('/auth');
@@ -26,7 +26,7 @@ export default function Profile() {
     const fetchUser = async () => {
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error) {
-            console.log(error.message);
+            console.log(error);
             return;
         }
         if (user) {
@@ -49,7 +49,7 @@ export default function Profile() {
             {text: "Save", onPress: async (newName?: string) => {
                 const { error } = await supabase.auth.updateUser({ data: { name: newName } });
                 if (error) {
-                    console.log(error.message);
+                    console.log(error);
                 } else {
                     Alert.alert("Name updated", "Your name has been updated.");
                     fetchUser();
@@ -68,13 +68,13 @@ export default function Profile() {
         if (!result.canceled) {
             const { data: { user }, error } = await supabase.auth.getUser();
             if (error) {
-                console.log(error.message);
+                console.log(error);
                 return;
             }
             if (user) {
                 const { error } = await supabase.auth.updateUser({ data: { avatar_url: result.assets[0].uri } });
                 if (error) {
-                    console.log(error.message);
+                    console.log(error);
                 } else {
                     Alert.alert("Profile Picture updated", "Your profile picture has been updated.");
                     fetchUser();
