@@ -1,7 +1,7 @@
 import React from 'react'
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { supabase } from "@/lib/supabase-client";
 
@@ -117,19 +117,21 @@ const Auth = () => {
                             style={{ marginBottom: 16 }}
                         />
                         
-                        <Button
-                            mode="contained"
-                            className="w-full"
-                            buttonColor="#007AFF"
-                            textColor="white"
+                        <TouchableOpacity
+                            className="w-full bg-indigo-500 py-4 rounded-xl flex-row justify-center"
                             onPress={handleAuth}
-                            loading={loading}
                             disabled={loading}
                         >
-                            {isSignUp ? "Sign Up" : "Sign In"}
-                        </Button>
+                            {loading ? (
+                                <ActivityIndicator size="small" color="white" />
+                            ) : (
+                                <Text className="text-white text-lg font-semibold">
+                                    {isSignUp ? "Sign Up" : "Sign In"}
+                                </Text>
+                            )}
+                        </TouchableOpacity>
                         
-                        <TouchableOpacity className="flex-row items-center justify-center">
+                        <TouchableOpacity className="flex-row items-center justify-center mt-4">
                             <Text className="text-gray-600">{isSignUp ? "Already have an account?" : "Don't have an account?"}</Text>
                             <Text className="text-blue-600 ml-1" onPress={handleSwitchMode}>
                                 {isSignUp ? "Sign In" : "Sign Up"}

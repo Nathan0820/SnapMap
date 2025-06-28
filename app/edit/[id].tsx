@@ -41,7 +41,7 @@ export default function Edit() {
             return;
         }
         Alert.alert("Success", "Snappy updated");
-        router.push("/");
+        router.back();
     }
 
     //Additional functions to be implemented: edit media, edit coordinates
@@ -83,10 +83,10 @@ export default function Edit() {
                     />
                 </View>
                 <View className="px-6 flex-row gap-3">
-                    <TouchableOpacity className="bg-blue-500 rounded-xl justify-center shadow-lg py-4 mt-6 flex-1" onPress={handleEdit}>
+                    <TouchableOpacity className="bg-emerald-500 rounded-xl justify-center py-4 mt-6 flex-1" onPress={handleEdit}>
                         <Text className="text-white text-center font-semibold text-lg">Save</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity className="bg-red-500 rounded-xl justify-center shadow-lg py-4 mt-6 flex-1" onPress={() => router.back()}>
+                    <TouchableOpacity className="bg-red-500 rounded-xl justify-center py-4 mt-6 flex-1" onPress={() => router.back()}>
                         <Text className="text-white text-center font-semibold text-lg">Cancel</Text>
                     </TouchableOpacity>
                 </View>

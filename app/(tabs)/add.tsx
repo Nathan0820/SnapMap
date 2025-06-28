@@ -202,7 +202,7 @@ export default function Add() {
                         </View>
 
                         <TouchableOpacity 
-                            className="bg-blue-500 py-4 rounded-xl flex-row justify-center shadow-lg"
+                            className="bg-indigo-500 py-4 rounded-xl flex-row justify-center shadow-lg"
                             onPress={handleSubmit}
                             disabled={isUploading}
                         >

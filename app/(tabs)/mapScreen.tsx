@@ -46,7 +46,7 @@ export default function MapScreen() {
                     onPress={() => {
                         router.push("/add");
                     }}
-                    className="bg-blue-500 py-4 rounded-xl flex-row justify-center shadow-lg"    
+                    className="bg-indigo-500 py-4 rounded-xl flex-row justify-center shadow-lg"    
                 >
                     <Ionicons name="add-circle" size={24} color="white" />
                     <Text className="text-white text-lg font-semibold">  Add a New Snappy</Text>
