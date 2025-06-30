@@ -1,6 +1,6 @@
 import { Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useCallback, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Map from "@/components/Map";
 import { supabase } from "@/lib/supabase-client";
@@ -14,22 +14,24 @@ export default function MapScreen() {
     //refresh map when this page is focused
     useFocusEffect(
         useCallback(() => {
-            (async () => {
-                const { data: userData, error: userError } = await supabase.auth.getUser();
-                if (userError) {
-                    console.log(userError);
-                    return;
-                }
-                const { data, error } = await supabase.from('snappies').select('*').eq('user_id', userData.user?.id);
-                if (error) {
-                    console.log(error);
-                    return;
-                }
-                setSnappies(data);
-            })();
+            fetchPins();
         }, [])
     );
 
+    const fetchPins = async () => {
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError) {
+            console.log(userError);
+            return;
+        }
+        const { data, error } = await supabase.from('snappies').select('*').eq('user_id', userData.user?.id);
+        if (error) {
+            console.log(error);
+            return;
+        }
+        setSnappies(data);
+    }
+    
     return (
         <SafeAreaView className="flex-1 bg-white">
             <View className="px-6 pt-4 pb-2">

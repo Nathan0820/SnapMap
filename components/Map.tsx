@@ -1,10 +1,10 @@
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import React, { useEffect, useState } from "react";
-import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
-import * as Location from "expo-location";
-import type { Region } from "react-native-maps";
 import { Snappy } from "@/types/Snappy";
+import * as Location from "expo-location";
 import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import type { Region } from "react-native-maps";
+import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
 export default function Map({ snappies }: { snappies: Snappy[] }) {
     const [region, setRegion] = useState<Region | undefined>(undefined);

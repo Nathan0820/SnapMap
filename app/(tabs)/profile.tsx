@@ -1,8 +1,8 @@
-import { supabase } from "@/lib/supabase-client";
-import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
 import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { supabase } from "@/lib/supabase-client";
+import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from 'expo-image-picker';
 
@@ -18,8 +18,8 @@ export default function Profile() {
         if (error) {
             console.log(error);
         } else {
-            Alert.alert("Logged out", "You have successfully logged out.");
-            router.replace('/auth');
+            Alert.alert("Success", "You have successfully logged out.");
+            router.push('/auth');
         }
     }
 
@@ -51,7 +51,7 @@ export default function Profile() {
                 if (error) {
                     console.log(error);
                 } else {
-                    Alert.alert("Name updated", "Your name has been updated.");
+                    Alert.alert("Success", "Your name has been updated.");
                     fetchUser();
                 }
             }}
@@ -76,7 +76,7 @@ export default function Profile() {
                 if (error) {
                     console.log(error);
                 } else {
-                    Alert.alert("Profile Picture updated", "Your profile picture has been updated.");
+                    Alert.alert("Success", "Your profile picture has been updated.");
                     fetchUser();
                 }
             }

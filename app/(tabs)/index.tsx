@@ -1,17 +1,14 @@
-import { Link, Redirect, useFocusEffect, useRouter, useSegments } from "expo-router";
-import React, { useCallback, useEffect } from "react";
-import { View, Text, Image, FlatList, SafeAreaView, TouchableOpacity } from "react-native";
-import { useState } from "react";
+import { FlatList, Image, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
-import { ActivityIndicator } from "react-native-paper";
 import { Snappy } from "@/types/Snappy";
+import { useFocusEffect, router } from "expo-router";
+import { ActivityIndicator } from "react-native-paper";
 
 export default function Index() {
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [snappies, setSnappies] = useState<Snappy[]>([]);
-
-  const router = useRouter();
 
   const fetchSnappies = async () => {
     const { data, error } = await supabase.from('snappies')
@@ -31,7 +28,7 @@ export default function Index() {
       setLoading(false);
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
     });
     return () => {
@@ -39,6 +36,7 @@ export default function Index() {
     };
   }, []);
 
+  //fetch snappies of the user when this page is focused
   useFocusEffect(
     useCallback(() => {
       fetchSnappies();
@@ -55,17 +53,17 @@ export default function Index() {
   }
 
   if (!session) {
-    return <Redirect href="/auth" />;
+    router.push('/auth');
+    return;
   }
 
   
-
   return (
     <SafeAreaView className="flex-1 bg-white">
       <View className="w-full px-6 pt-6 pb-6 flex-row items-center justify-between w-full">
         <View className="flex-1">
           <Text className="text-3xl font-bold">
-            Hello, {session?.user?.user_metadata?.name || session?.user?.email?.split('@')[0]}
+            Hello, {session?.user?.user_metadata?.name || session?.user?.email.split('@')[0]}
           </Text>
           <Text className="text-lg text-gray-700">Welcome to SnapMap!</Text>
         </View>

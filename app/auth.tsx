@@ -1,7 +1,6 @@
-import React from 'react'
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from 'react'
+import { useRouter } from "expo-router";
 import { Button, TextInput } from "react-native-paper";
 import { supabase } from "@/lib/supabase-client";
 
@@ -81,7 +80,7 @@ const Auth = () => {
     
 
     const handleSwitchMode = () => {
-        setIsSignUp((mode) => !mode);
+        setIsSignUp(!isSignUp);
         setEmail("");
         setPassword("");
     }

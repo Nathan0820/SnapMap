@@ -11,18 +11,19 @@ export default function Edit() {
 
     //fetch original data to be edited
     useEffect(() => {
-        (async () => {
-            const { data, error } = await supabase.from('snappies').select('*').eq('id', id);
-            if (error) {
-                console.log(error);
-                return;
-            }
-            setTitle(data[0].title);
-            setDescription(data[0].description);
-            setLocation(data[0].location);
-        })();
+        fetchSnappy();
     }, [id]);
 
+    const fetchSnappy = async () => {
+        const { data, error } = await supabase.from('snappies').select('*').eq('id', id);
+        if (error) {
+            console.log(error);
+            return;
+        }
+        setTitle(data[0].title);
+        setDescription(data[0].description);
+        setLocation(data[0].location);
+    }
 
     const handleEdit = async () => {
         const { data: { user }, error } = await supabase.auth.getUser();
@@ -41,7 +42,7 @@ export default function Edit() {
             return;
         }
         Alert.alert("Success", "Snappy updated");
-        router.back();
+        router.push("/");
     }
 
     //Additional functions to be implemented: edit media, edit coordinates

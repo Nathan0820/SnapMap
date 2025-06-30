@@ -1,8 +1,8 @@
-import { supabase } from '@/lib/supabase-client';
 import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Snappy } from '@/types/Snappy';
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { supabase } from '@/lib/supabase-client';
+import { Snappy } from '@/types/Snappy';
 import { ResizeMode, Video } from 'expo-av';
 
 
@@ -13,6 +13,7 @@ export default function SnappyDetail() {
   const [loading, setLoading] = useState(true);
 
   
+  //TODO: Confirm users to delete snappy
   const deleteSnappy = async () => {
     if (!snappy) return;
 

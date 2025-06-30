@@ -9,6 +9,7 @@ import { decode } from "base64-arraybuffer";
 import * as FileSystem from "expo-file-system";
 import { ResizeMode, Video } from "expo-av";
 
+
 export default function Add() {
 
     const [snappy, setSnappy] = useState({
@@ -27,21 +28,25 @@ export default function Add() {
 
     //get location from user
     useEffect(() => {
-        (async () => {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') {
-                console.log('Permission denied');
-                return;
-            }
-
-            const location = await Location.getCurrentPositionAsync();
-            setSnappy(prev => ({
-                ...prev,
-                latitude: location.coords.latitude,
-                longitude: location.coords.longitude,
-            }));
-        })();
+        getLocation();
     }, []);
+
+    const getLocation = async () => {
+        //get permission
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+            console.log('Permission denied');
+            return;
+        }
+
+        //get location
+        const location = await Location.getCurrentPositionAsync();
+        setSnappy(prev => ({
+            ...prev,
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+        }));
+    }
 
     const pickMedia = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -212,6 +217,7 @@ export default function Add() {
                             </Text>
                         </TouchableOpacity>
 
+                        {/* TODO: Let user choose their own location instead of automatically using the current location */}
                         <View className="mt-6 mb-8 px-4 flex-row items-center justify-center">
                             <Ionicons name="location" size={16} color="#6b7280" />
                             <Text className="text-gray-500 text-sm ml-2 text-center">
