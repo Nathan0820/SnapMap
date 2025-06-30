@@ -1,8 +1,8 @@
+import { StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
 import { Snappy } from "@/types/Snappy";
 import * as Location from "expo-location";
 import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import type { Region } from "react-native-maps";
 import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
@@ -11,20 +11,22 @@ export default function Map({ snappies }: { snappies: Snappy[] }) {
 
     //get current location
     useEffect(() => {
-        (async () => {
-            let { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') {
-                return;
-            }
-            let location = await Location.getCurrentPositionAsync();
-            setRegion({
-                latitude: location.coords.latitude,
-                longitude: location.coords.longitude,
-                latitudeDelta: 0.004,
-                longitudeDelta: 0.004,
-            });
-        })();
+        getLocation();
     }, []);
+
+    const getLocation = async () => {
+        let { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+            return;
+        }
+        let location = await Location.getCurrentPositionAsync();
+        setRegion({
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+            latitudeDelta: 0.004,
+            longitudeDelta: 0.004,
+        });
+    }
 
     return (
         <View className="flex-1">
@@ -53,6 +55,7 @@ export default function Map({ snappies }: { snappies: Snappy[] }) {
     );
 }
 
+//Cannot sytle with tailwind
 const styles = StyleSheet.create({
     map: {
         width: "100%",
