@@ -69,7 +69,11 @@ export default function Index() {
         </View>
         <TouchableOpacity onPress={() => router.push('/profile')}>
           <Image 
-            source={{ uri: session?.user?.user_metadata?.avatar_url || require('@/assets/images/profile.png') }} 
+            source={
+              session?.user?.user_metadata?.avatar_url
+                ? { uri: session.user.user_metadata.avatar_url }
+                : require('@/assets/images/profile.png')
+            }
             className="w-16 h-16 rounded-full" 
           />
         </TouchableOpacity>

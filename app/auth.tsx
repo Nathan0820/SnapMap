@@ -1,8 +1,8 @@
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
-import React, { useEffect, useState } from 'react'
-import { useRouter } from "expo-router";
-import { Button, TextInput } from "react-native-paper";
 import { supabase } from "@/lib/supabase-client";
+import { useRouter } from "expo-router";
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
+import { TextInput } from "react-native-paper";
 
 const Auth = () => {
     const [email, setEmail] = useState("");
@@ -102,6 +102,8 @@ const Auth = () => {
                             activeOutlineColor="#007AFF"
                             value={email}
                             onChangeText={setEmail}
+                            autoCapitalize="none"
+                            keyboardType="email-address"
                             />
                         
                         <TextInput
