@@ -39,8 +39,8 @@ export default function Map({ snappies }: { snappies: Snappy[] }) {
             >
                 {snappies.map((snappy) => (
                     <Marker 
-                    key={snappy.id} 
-                    coordinate={{ latitude: snappy.latitude!, longitude: snappy.longitude! }}
+                        key={snappy.id} 
+                        coordinate={{ latitude: snappy.latitude!, longitude: snappy.longitude! }}
                     >
                         <Callout onPress={() => router.push(`/snappies/${snappy.id}`)}>
                             <View className="p-2">
