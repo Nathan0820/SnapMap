@@ -1,4 +1,4 @@
-import { FlatList, Image, SafeAreaView, Text, TouchableOpacity, View, TextInput } from "react-native";
+import { FlatList, Image, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { Snappy } from "@/types/Snappy";
@@ -9,7 +9,6 @@ export default function Index() {
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [snappies, setSnappies] = useState<Snappy[]>([]);
-  const [search, setSearch] = useState('');
 
   const fetchSnappies = async () => {
     const { data, error } = await supabase.from('snappies')
@@ -22,17 +21,6 @@ export default function Index() {
     }
     setSnappies(data);
   }
-  
-  //filter snappies based on search
-  //if search is empty, show all snappies, if search is not empty, filter snappies based on search
-  //flatlist will show the filtered snappies instead of the original snappies
-  const filteredSnappies = search === '' ? snappies : snappies.filter(snappy => {
-    return (
-      snappy.title.toLowerCase().includes(search.toLowerCase()) ||
-      snappy.description.toLowerCase().includes(search.toLowerCase()) ||
-      snappy.location.toLowerCase().includes(search.toLowerCase())
-    )
-  });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -72,7 +60,7 @@ export default function Index() {
   
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <View className="w-full px-6 pt-2 pb-2 flex-row items-center justify-between">
+      <View className="w-full px-6 pt-6 pb-6 flex-row items-center justify-between w-full">
         <View className="flex-1">
           <Text className="text-3xl font-bold">
             Hello, {session?.user?.user_metadata?.name || session?.user?.email.split('@')[0]}
@@ -93,20 +81,13 @@ export default function Index() {
       
       <View className="flex-1 px-6 pt-4 bg-white">
         <Text className="text-3xl font-semibold mb-4">Your Recent Snappies</Text>
-        <TextInput
-          placeholder="Search for a Snappy"
-          placeholderTextColor="gray"
-          className="w-full h-12 mb-2 border border-gray-400 p-4 mb-4 rounded-xl"
-          onChangeText={setSearch}
-          value={search}
-        />
         {snappies.length === 0 && (
           <Text className="text-gray-500 text-lg text-center">
             You haven't created any Snappies yet. Start by adding one!
           </Text>
         )}
         <FlatList
-          data={filteredSnappies}
+          data={snappies}
           showsVerticalScrollIndicator={false}
           renderItem={({ item, index }) => (
             <TouchableOpacity 

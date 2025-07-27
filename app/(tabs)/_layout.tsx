@@ -1,20 +1,18 @@
-import { Ionicons } from "@expo/vector-icons";
+import { View, Text } from "react-native";
 import { Tabs } from "expo-router";
 import React from "react";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 export default function TabLayout() {
     return (
-        <Tabs screenOptions={{
-            tabBarActiveTintColor: "#6366F1",
-            tabBarInactiveTintColor: "#6366F1",
-        }}>
+        <Tabs>
             <Tabs.Screen 
                 name="index" 
                 options={{
                     headerShown: false, 
                     title: "Home",
-                    tabBarIcon: ({focused, size, color}) => (
-                        <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />
+                    tabBarIcon: ({color, size}) => (
+                        <MaterialCommunityIcons name="home" color={color} size={size} />
                     )
                 }}
             />
@@ -23,8 +21,8 @@ export default function TabLayout() {
                 options={{
                     headerShown: false, 
                     title: "Map",
-                    tabBarIcon: ({focused, size, color}) => (
-                        <Ionicons name={focused ? "map" : "map-outline"} size={size} color={color} />
+                    tabBarIcon: ({color, size}) => (
+                        <MaterialCommunityIcons name="map" color={color} size={size} />
                     )
                 }}
             />
@@ -33,8 +31,8 @@ export default function TabLayout() {
                 options={{
                     headerShown: false, 
                     title: "Add",
-                    tabBarIcon: ({focused, size, color}) => (
-                        <Ionicons name={focused ? "add-circle" : "add-circle-outline"} size={size} color={color} />
+                    tabBarIcon: ({color, size}) => (
+                        <MaterialCommunityIcons name="plus" color={color} size={size} />
                     )
                 }}
             />
@@ -43,8 +41,8 @@ export default function TabLayout() {
             options={{
                 headerShown: false, 
                 title: "Profile",
-                tabBarIcon: ({focused, size, color}) => (
-                    <Ionicons name={focused ? "person" : "person-outline"} size={size} color={color} />
+                tabBarIcon: ({color, size}) => (
+                    <MaterialCommunityIcons name="account" color={color} size={size} />
                 )
             }}/>
         </Tabs>
