@@ -39,6 +39,16 @@ export default function TabLayout() {
                 }}
             />
             <Tabs.Screen 
+                name="favorites" 
+                options={{
+                    headerShown: false, 
+                    title: "Favorites",
+                    tabBarIcon: ({focused, size, color}) => (
+                        <Ionicons name={focused ? "heart" : "heart-outline"} size={size} color={color} />
+                    )
+                }}
+            />
+            <Tabs.Screen 
             name="profile" 
             options={{
                 headerShown: false, 

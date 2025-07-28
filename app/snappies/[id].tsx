@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase-client';
 import { Snappy } from '@/types/Snappy';
 import { ResizeMode, Video } from 'expo-av';
+import { Ionicons } from '@expo/vector-icons';
 
 
 export default function SnappyDetail() {
@@ -11,6 +12,7 @@ export default function SnappyDetail() {
   const router = useRouter();
   const [snappy, setSnappy] = useState<Snappy | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isFavorite, setIsFavorite] = useState(false);
 
   
   //TODO: Confirm users to delete snappy
@@ -41,6 +43,24 @@ export default function SnappyDetail() {
     router.push(`/edit/${id}`);
   };
 
+
+  const submitFavorite = async () => {
+    const status = !snappy?.favorite;
+    const { data, error } = await supabase.from('snappies')
+                                          .update({ favorite: status })
+                                          .eq('id', id);
+
+    if (error) {
+      Alert.alert("Error", "Failed to update favorite status");
+      return;
+    }
+    
+    setIsFavorite(status);
+    setSnappy(prev => prev ? { ...prev, favorite: status } : null);
+    
+    console.log("Success", status ? "Added to favorites!" : "Removed from favorites!");
+  } 
+
   //TODO: Share snappy
   const shareSnappy = () => {
     return;
@@ -61,6 +81,7 @@ export default function SnappyDetail() {
       return;
     }
     setSnappy(data);
+    setIsFavorite(data.favorite || false);
     setLoading(false);
   }
 
@@ -92,7 +113,7 @@ export default function SnappyDetail() {
             onPress={() => router.back()}
             className="mb-2 p-3 bg-gray-100 rounded-lg self-start"
           >
-            <Text className="font-medium">← Back</Text>
+            <Text className="font-medium">Back</Text>
           </TouchableOpacity>
         </View>
 
@@ -118,6 +139,24 @@ export default function SnappyDetail() {
               )
             )}
             </View>
+
+            <View className="pb-6 flex-row items-center justify-between">
+              <Text className="text-xl text-gray-700 mb-4 font-bold">Add to Favorites</Text>
+                <TouchableOpacity 
+                  className={`flex-row items-center p-3 rounded-lg ${isFavorite ? 'bg-red-100 border border-red-300' : 'bg-gray-100 border border-gray-500'}`}
+                  onPress={submitFavorite}
+                >
+                  <Ionicons 
+                    name={isFavorite ? "heart" : "heart-outline"} 
+                    size={24} 
+                    color={isFavorite ? "red" : "black"} 
+                  />
+                  <Text className={`ml-2 text-lg ${isFavorite ? 'text-red-600 font-semibold' : 'text-gray-600'}`}>
+                    {isFavorite ? 'Favorited' : 'Add'}
+                  </Text>
+                </TouchableOpacity>
+             </View>
+
     
             <View className="flex-row justify-between mb-4">
               <Text className="text-xl text-gray-700 mb-4 font-bold">Date</Text>

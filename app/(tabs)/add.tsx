@@ -75,6 +75,7 @@ export default function Add() {
 
         setIsUploading(true);
         try {
+            //Reference: https://www.youtube.com/watch?v=am6w5zEDk_g&t=1695s
             const { data: { user } } = await supabase.auth.getUser();
             let mediaUrl = undefined;
             if (media) {
@@ -100,6 +101,7 @@ export default function Add() {
                 user_id: user?.id,
                 mediaUrl,
                 tag: selectedTag || null,
+                favorite: false,
             };
 
             const { error } = await supabase.from('snappies').insert(insertSnappy);
@@ -120,6 +122,7 @@ export default function Add() {
                 mediaUrl: undefined,
             });
             setMedia(null);
+            setSelectedTag("");
             
             Alert.alert("Snappy added successfully!");
             router.push("/");
@@ -179,7 +182,7 @@ export default function Add() {
                                     {tags.map(tag => (
                                         <TouchableOpacity
                                             key={tag}
-                                            className={`px-3 py-2 rounded-full ${selectedTag === tag ? 'bg-indigo-500' : 'bg-gray-200'}`}
+                                            className={`px-3 py-2 rounded-full ${selectedTag === tag ? 'bg-indigo-500' : 'bg-gray-100 border border-gray-200'}`}
                                             onPress={() => setSelectedTag(tag)}
                                         >
                                             <Text className={`text-sm ${selectedTag === tag ? 'text-white' : 'text-gray-900'}`}>{tag}</Text>
@@ -217,10 +220,9 @@ export default function Add() {
                                     {isLoadingImage ? (
                                         <ActivityIndicator size="small" color="#0000ff" />
                                     ) : (
-                                        <>
-                                            <Ionicons name="chevron-forward" size={20} />
-                                            <Text className="text-gray-900">  Choose your Media</Text>
-                                        </>
+                                        <View className="items-center">
+                                            <Text className="text-gray-900">Tap to choose media</Text>
+                                        </View>
                                     )}
                                 </TouchableOpacity>
                             </View>
@@ -237,9 +239,9 @@ export default function Add() {
                             </Text>
                         </TouchableOpacity>
 
-                        {/* TODO: Let user choose their own location instead of automatically using the current location */}
+                        {/* TODO: Let user choose their own location instead of automatically using their current location */}
                         <View className="mt-6 mb-8 px-4 flex-row items-center justify-center">
-                            <Ionicons name="location" size={16} color="#6b7280" />
+                            <Ionicons name="location" size={16} color="gray" />
                             <Text className="text-gray-500 text-sm ml-2 text-center">
                                 This snappy automatically uses your current location
                             </Text>
