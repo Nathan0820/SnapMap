@@ -7,4 +7,7 @@ export type Snappy = {
     longitude?: number; 
     latitude?: number; 
     mediaUrl?: string; 
+    tag?: string;
 };
+
+export const tags = ["Entertainment", "Work", "Study"];

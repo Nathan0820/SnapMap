@@ -8,6 +8,7 @@ import * as Location from "expo-location";
 import { decode } from "base64-arraybuffer";
 import * as FileSystem from "expo-file-system";
 import { ResizeMode, Video } from "expo-av";
+import { tags } from "@/types/Snappy";
 
 
 export default function Add() {
@@ -25,6 +26,7 @@ export default function Add() {
     const [media, setMedia] = useState<string | null>(null);
     const [isLoadingImage, setIsLoadingImage] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [selectedTag, setSelectedTag] = useState<string>("");
 
     //get location from user
     useEffect(() => {
@@ -97,6 +99,7 @@ export default function Add() {
                 id: Date.now().toString(),
                 user_id: user?.id,
                 mediaUrl,
+                tag: selectedTag || null,
             };
 
             const { error } = await supabase.from('snappies').insert(insertSnappy);
@@ -171,6 +174,21 @@ export default function Add() {
                             </View>
 
                             <View className="pb-6">
+                                <Text className="text-lg font-semibold text-gray-900 mb-2">Tags</Text>
+                                <View className="flex-row flex-wrap gap-2">
+                                    {tags.map(tag => (
+                                        <TouchableOpacity
+                                            key={tag}
+                                            className={`px-3 py-2 rounded-full ${selectedTag === tag ? 'bg-indigo-500' : 'bg-gray-200'}`}
+                                            onPress={() => setSelectedTag(tag)}
+                                        >
+                                            <Text className={`text-sm ${selectedTag === tag ? 'text-white' : 'text-gray-900'}`}>{tag}</Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            </View>
+
+                            <View className="pb-6">
                                 <Text className="text-lg font-semibold text-gray-900 mb-2">Media</Text>
                                 {media && (
                                     media.includes('.mp4') ? (
@@ -180,6 +198,8 @@ export default function Add() {
                                             resizeMode={ResizeMode.COVER}
                                             isLooping
                                             shouldPlay
+                                            useNativeControls
+                                            isMuted={false}
                                         />
                                     ) : (
                                         <Image 

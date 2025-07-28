@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase-client';
@@ -40,6 +40,11 @@ export default function SnappyDetail() {
   const editSnappy = () => {
     router.push(`/edit/${id}`);
   };
+
+  //TODO: Share snappy
+  const shareSnappy = () => {
+    return;
+  }
 
   const fetchSnappies = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -93,6 +98,7 @@ export default function SnappyDetail() {
 
         <View className="px-6">
           <Text className="text-3xl font-bold mb-6">{snappy.title}</Text>
+          <Text className="text-gray-500 mb-6">{snappy.tag}</Text>
             <View className="mb-4">
             {snappy.mediaUrl && (
               snappy.mediaUrl.includes('.mp4') ? (
@@ -151,6 +157,12 @@ export default function SnappyDetail() {
               onPress={deleteSnappy}
             >
               <Text className="text-white text-center font-semibold">Delete</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              className="flex-1 bg-emerald-500 p-4 rounded-lg"
+              onPress={shareSnappy}
+            >
+              <Text className="text-white text-center font-semibold">Share</Text>
             </TouchableOpacity>
           </View>
         </View>
