@@ -8,6 +8,7 @@ export type Snappy = {
     latitude?: number; 
     mediaUrl?: string; 
     tag?: string;
+    favorite?: boolean;
 };
 
 export const tags = ["Entertainment", "Work", "Study"];
