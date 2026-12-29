@@ -52,6 +52,7 @@ export const createMapHtml = (data: MapData, interactive: boolean) => `<!DOCTYPE
     .popup b { display: block; font-size: 17px; color: #111827; }
     .popup span { font-size: 13px; color: #6b7280; }
     .user { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .5); }
+    ${interactive ? "" : ".maplibregl-ctrl-attrib { font-size: 8px; line-height: 12px; }"}
 </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ export const createMapHtml = (data: MapData, interactive: boolean) => `<!DOCTYPE
         date.textContent = pin.date;
         button.append(title, date);
         button.onclick = () => send({ type: "open", id: pin.id });
-        return new maplibregl.Popup({ offset: 36 }).setDOMContent(button);
+        return new maplibregl.Popup({ offset: 36, focusAfterOpen: false }).setDOMContent(button);
     }
 
     window.updateMap = ({ pins, user }) => {
