@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { decode } from "base64-arraybuffer";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import { ResizeMode, Video } from "expo-av";
 import { tags } from "@/types/Snappy";
 
