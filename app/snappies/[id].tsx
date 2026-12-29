@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase-client';
 import { Snappy } from '@/types/Snappy';
+import MapWebView from '@/components/MapWebView';
 import { ResizeMode, Video } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -168,12 +169,24 @@ export default function SnappyDetail() {
             </View> 
             <View className="flex-row justify-between mb-4">
               <Text className="text-xl text-gray-700 mb-4 font-bold">Location</Text>
-              <Image 
-                source={{ 
-                    uri: `https://maps.geoapify.com/v1/staticmap?style=osm-bright&width=600&height=400&center=lonlat:${snappy.longitude},${snappy.latitude}&zoom=16&marker=lonlat:${snappy.longitude},${snappy.latitude};color:%23ff0000;size:medium&apiKey=${process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY}`
-                }}
-                className="w-[200px] h-[200px] rounded-lg"
-                />
+              {snappy.latitude != null && snappy.longitude != null ? (
+                <View className="w-[200px] h-[200px] rounded-lg overflow-hidden" pointerEvents="none">
+                  <MapWebView
+                    interactive={false}
+                    data={{
+                      pins: [{
+                        id: snappy.id,
+                        title: snappy.title,
+                        date: snappy.date,
+                        latitude: snappy.latitude,
+                        longitude: snappy.longitude,
+                      }],
+                    }}
+                  />
+                </View>
+              ) : (
+                <Text className="text-lg font-medium">Not saved</Text>
+              )}
             </View>
           
 

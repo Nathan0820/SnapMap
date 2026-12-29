@@ -1,13 +1,13 @@
-import { StyleSheet, Text, View } from "react-native";
-import React, { useEffect, useState } from "react";
+import MapWebView from "@/components/MapWebView";
+import { MapData } from "@/lib/mapHtml";
 import { Snappy } from "@/types/Snappy";
 import * as Location from "expo-location";
 import { router } from "expo-router";
-import type { Region } from "react-native-maps";
-import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import React, { useEffect, useMemo, useState } from "react";
+import { View } from "react-native";
 
 export default function Map({ snappies }: { snappies: Snappy[] }) {
-    const [region, setRegion] = useState<Region | undefined>(undefined);
+    const [user, setUser] = useState<MapData["user"]>(undefined);
 
     //get current location
     useEffect(() => {
@@ -20,46 +20,23 @@ export default function Map({ snappies }: { snappies: Snappy[] }) {
             return;
         }
         let location = await Location.getCurrentPositionAsync();
-        setRegion({
+        setUser({
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
-            latitudeDelta: 0.004,
-            longitudeDelta: 0.004,
         });
     }
 
+    //snappies saved without a location cannot be pinned
+    const data = useMemo<MapData>(() => ({
+        user,
+        pins: snappies.flatMap(({ id, title, date, latitude, longitude }) =>
+            latitude == null || longitude == null ? [] : [{ id, title, date, latitude, longitude }]
+        ),
+    }), [snappies, user]);
+
     return (
         <View className="flex-1">
-            <MapView
-                provider={PROVIDER_GOOGLE}
-                style={styles.map}
-                showsUserLocation={true}
-                showsMyLocationButton={true}
-                initialRegion={region}
-            >
-                {snappies.map((snappy) => (
-                    <Marker 
-                    key={snappy.id} 
-                    coordinate={{ latitude: snappy.latitude!, longitude: snappy.longitude! }}
-                    >
-                        <Callout onPress={() => router.push(`/snappies/${snappy.id}`)}>
-                            <View className="p-2">
-                                <Text className="text-lg font-bold">{snappy.title}</Text>
-                                <Text className="text-sm text-gray-500">{snappy.date}</Text>
-                            </View>
-                        </Callout>
-                    </Marker>
-                ))}
-            </MapView>
+            <MapWebView data={data} onOpenPin={(id) => router.push(`/snappies/${id}`)} />
         </View>
     );
 }
-
-//Cannot sytle with tailwind
-const styles = StyleSheet.create({
-    map: {
-        width: "100%",
-        height: "100%",
-        borderRadius: 16,
-    },
-});
