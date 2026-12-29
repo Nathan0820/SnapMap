@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from 'expo-image-picker';
 import { uploadMedia } from "@/lib/upload";
+import Button from "@/components/Button";
 
 export default function Profile() {
     const [user, setUser] = useState({
@@ -101,31 +102,35 @@ export default function Profile() {
                 <Text className="text-3xl font-bold text-gray-900">Profile</Text>
             </View>
             
-            <View className="flex-1 px-6 py-4 space-y-6">
-                <Image 
-                    source={user.avatar ? { uri: user.avatar } : require('@/assets/images/profile.png')} 
-                    className="w-32 h-32 rounded-full self-center mb-6"
-                />
-                <TouchableOpacity
-                    className="bg-blue-500 p-2 rounded-full absolute right-44 top-24 z-10"
-                    onPress={editAvatar}   
-                >
-                    <Ionicons name="pencil" size={20} color="white" />
-                </TouchableOpacity>
+            <View className="flex-1 px-6 py-4">
+                <View className="self-center mb-6">
+                    <Image
+                        source={user.avatar ? { uri: user.avatar } : require('@/assets/images/profile.png')}
+                        className="w-32 h-32 rounded-full"
+                    />
+                    <TouchableOpacity
+                        className="absolute bottom-0 right-0 w-11 h-11 items-center justify-center bg-indigo-600 border-2 border-white rounded-full"
+                        onPress={editAvatar}
+                        accessibilityRole="button"
+                        accessibilityLabel="Change profile picture"
+                    >
+                        <Ionicons name="pencil" size={18} color="white" />
+                    </TouchableOpacity>
+                </View>
 
-                <Text className="text-lg font-semibold text-gray-900 mb-2">Name</Text>
-                <View className="rounded-xl p-4 border border-gray-200 flex-row items-center justify-between mb-6">
+                <Text className="text-base font-semibold text-gray-900 mb-2">Name</Text>
+                <View className="rounded-xl p-4 border border-gray-300 flex-row items-center justify-between mb-5">
                     {draftName === null ? (
                         <>
-                            <Text className="text-gray-900 flex-1">{user.name}</Text>
+                            <Text className="text-base text-gray-900 flex-1">{user.name}</Text>
                             <TouchableOpacity onPress={() => setDraftName(user.name)} accessibilityLabel="Edit name" hitSlop={12}>
-                                <Ionicons name="pencil" size={20} color="gray" />
+                                <Ionicons name="pencil" size={20} color="#6b7280" />
                             </TouchableOpacity>
                         </>
                     ) : (
                         <>
                             <TextInput
-                                className="text-gray-900 flex-1 p-0"
+                                className="text-[16px] text-gray-900 flex-1 p-0"
                                 accessibilityLabel="Name"
                                 value={draftName}
                                 onChangeText={setDraftName}
@@ -136,14 +141,14 @@ export default function Profile() {
                                 autoFocus
                             />
                             {savingName ? (
-                                <ActivityIndicator size="small" color="#6366F1" />
+                                <ActivityIndicator size="small" color="#4f46e5" />
                             ) : (
                                 <View className="flex-row gap-3">
                                     <TouchableOpacity onPress={() => setDraftName(null)} accessibilityLabel="Cancel" hitSlop={6}>
-                                        <Ionicons name="close" size={24} color="gray" />
+                                        <Ionicons name="close" size={24} color="#6b7280" />
                                     </TouchableOpacity>
                                     <TouchableOpacity onPress={saveName} accessibilityLabel="Save name" hitSlop={6}>
-                                        <Ionicons name="checkmark" size={24} color="#6366F1" />
+                                        <Ionicons name="checkmark" size={24} color="#4f46e5" />
                                     </TouchableOpacity>
                                 </View>
                             )}
@@ -151,18 +156,12 @@ export default function Profile() {
                     )}
                 </View>
 
-                <Text className="text-lg font-semibold text-gray-900 mb-2">Email</Text>
-                <View className="rounded-xl p-4 border border-gray-200 mb-6">
-                    <Text className="text-gray-900">{user.email}</Text>
+                <Text className="text-base font-semibold text-gray-900 mb-2">Email</Text>
+                <View className="rounded-xl p-4 bg-gray-50 border border-gray-200 mb-8">
+                    <Text className="text-base text-gray-600">{user.email}</Text>
                 </View>
 
-                <TouchableOpacity 
-                    className="bg-red-500 py-4 rounded-xl flex-row justify-center shadow-lg"
-                    onPress={logout}
-                >
-                    <Ionicons name="log-out" size={24} color="white" />
-                    <Text className="text-white text-lg font-semibold">   Sign Out</Text>
-                </TouchableOpacity>
+                <Button title="Sign Out" icon="log-out-outline" variant="danger" onPress={logout} />
             </View>
         </SafeAreaView>
     );
