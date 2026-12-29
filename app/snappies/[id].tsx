@@ -16,7 +16,13 @@ export default function SnappyDetail() {
   const [isFavorite, setIsFavorite] = useState(false);
 
   
-  //TODO: Confirm users to delete snappy
+  const confirmDelete = () => {
+    Alert.alert("Delete this Snappy?", "This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: deleteSnappy },
+    ]);
+  };
+
   const deleteSnappy = async () => {
     if (!snappy) return;
 
@@ -79,6 +85,7 @@ export default function SnappyDetail() {
     if (error) {
       console.error(error);
       setSnappy(null);
+      setLoading(false);
       return;
     }
     setSnappy(data);
@@ -206,7 +213,7 @@ export default function SnappyDetail() {
             </TouchableOpacity>
             <TouchableOpacity 
               className="flex-1 bg-red-500 p-4 rounded-lg"
-              onPress={deleteSnappy}
+              onPress={confirmDelete}
             >
               <Text className="text-white text-center font-semibold">Delete</Text>
             </TouchableOpacity>

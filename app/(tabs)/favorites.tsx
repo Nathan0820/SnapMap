@@ -2,7 +2,7 @@ import { FlatList, SafeAreaView, Text, ActivityIndicator, TouchableOpacity, View
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { Snappy } from "@/types/Snappy";
-import { useFocusEffect, router } from "expo-router";
+import { Redirect, useFocusEffect, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function Favorites() {
@@ -11,6 +11,7 @@ export default function Favorites() {
   const [favoriteSnappies, setFavoriteSnappies] = useState<Snappy[]>([]);
  
   const fetchFavoriteSnappies = async () => {
+    if (!session) return; //login has not loaded yet
     const { data, error } = await supabase.from('snappies')
                                           .select('*')
                                           .eq('user_id', session.user.id)
@@ -53,8 +54,7 @@ export default function Favorites() {
   }
 
   if (!session) {
-    router.push('/auth');
-    return;
+    return <Redirect href="/auth" />;
   }
 
   return (

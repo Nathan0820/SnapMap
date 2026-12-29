@@ -5,50 +5,38 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
-import { decode } from "base64-arraybuffer";
-import * as FileSystem from "expo-file-system/legacy";
+import { getCoordinates } from "@/lib/location";
+import { uploadMedia } from "@/lib/upload";
 import { ResizeMode, Video } from "expo-av";
 import { tags } from "@/types/Snappy";
 
 
+const emptySnappy = { title: "", description: "", location: "" };
+
+const askToSaveWithoutPin = () => new Promise<boolean>(resolve => {
+    Alert.alert(
+        "Location unavailable",
+        "SnapMap cannot find your location, so this Snappy will not appear on the map. Save it anyway?",
+        [
+            { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
+            { text: "Save", onPress: () => resolve(true) },
+        ],
+        { onDismiss: () => resolve(false) },
+    );
+});
+
 export default function Add() {
 
-    const [snappy, setSnappy] = useState({
-        id: "",
-        title: "",
-        description: "",
-        date: new Date().toLocaleString('en-CA', { timeZone: 'Asia/Singapore' }).replace(',', ''),
-        location: "",
-        longitude: undefined as number | undefined,
-        latitude: undefined as number | undefined,
-        mediaUrl: undefined as string | undefined,
-    });
+    const [snappy, setSnappy] = useState(emptySnappy);
     const [media, setMedia] = useState<string | null>(null);
     const [isLoadingImage, setIsLoadingImage] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [selectedTag, setSelectedTag] = useState<string>("");
 
-    //get location from user
+    //ask for location access early, the location itself is read when the snappy is saved
     useEffect(() => {
-        getLocation();
+        Location.requestForegroundPermissionsAsync().catch(console.log);
     }, []);
-
-    const getLocation = async () => {
-        //get permission
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-            console.log('Permission denied');
-            return;
-        }
-
-        //get location
-        const location = await Location.getCurrentPositionAsync();
-        setSnappy(prev => ({
-            ...prev,
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-        }));
-    }
 
     const pickMedia = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -75,29 +63,25 @@ export default function Add() {
 
         setIsUploading(true);
         try {
+            //read these now, so every snappy gets its own place and time
+            const coordinates = await getCoordinates();
+            if (!coordinates && !(await askToSaveWithoutPin())) return;
+            const date = new Date().toLocaleString('en-CA', { timeZone: 'Asia/Singapore' }).replace(',', '');
+
             //Reference: https://www.youtube.com/watch?v=am6w5zEDk_g&t=1695s
             const { data: { user } } = await supabase.auth.getUser();
-            let mediaUrl = undefined;
-            if (media) {
-                const base64 = await FileSystem.readAsStringAsync(media, { encoding: FileSystem.EncodingType.Base64 });
-                const filePath = `${user?.id}/${Date.now()}.${media.endsWith('.mp4') ? 'mp4' : 'jpg'}`;
-                const contentType = media.endsWith('.mp4') ? 'video/mp4' : 'image/jpg';
-                const { data, error } = await supabase.storage.from('media').upload(filePath, decode(base64), {
-                                                                                contentType,
-                                                                                upsert: true,
-                                                                            });
-                if (error) {
-                    Alert.alert("Upload failed", error.message);
-                    setIsUploading(false);
-                    return;
-                }
-                const { data: publicUrlData } = supabase.storage.from('media').getPublicUrl(data.path);
-                mediaUrl = publicUrlData.publicUrl;
-            }
+            const isVideo = media.endsWith('.mp4');
+            const mediaUrl = await uploadMedia(
+                media,
+                `${user?.id}/${Date.now()}.${isVideo ? 'mp4' : 'jpg'}`,
+                isVideo ? 'video/mp4' : 'image/jpeg',
+            );
 
             const insertSnappy = {
                 ...snappy,
+                ...coordinates,
                 id: Date.now().toString(),
+                date,
                 user_id: user?.id,
                 mediaUrl,
                 tag: selectedTag || null,
@@ -111,21 +95,15 @@ export default function Add() {
             }
 
             //reset
-            setSnappy({
-                id: "",
-                title: "",
-                description: "",
-                date: new Date().toLocaleString('en-CA', { timeZone: 'Asia/Singapore' }).replace(',', ''),
-                location: "",
-                longitude: undefined,
-                latitude: undefined,
-                mediaUrl: undefined,
-            });
+            setSnappy(emptySnappy);
             setMedia(null);
             setSelectedTag("");
             
             Alert.alert("Snappy added successfully!");
             router.push("/");
+        } catch (error) {
+            console.log(error);
+            Alert.alert("Upload failed", "Please check your connection and try again.");
         } finally {
             setIsUploading(false);
         }

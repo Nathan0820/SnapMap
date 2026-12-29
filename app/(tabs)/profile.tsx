@@ -5,12 +5,13 @@ import { supabase } from "@/lib/supabase-client";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from 'expo-image-picker';
+import { uploadMedia } from "@/lib/upload";
 
 export default function Profile() {
     const [user, setUser] = useState({
         name: "",
         email: "",
-        avatar: require('@/assets/images/profile.png')
+        avatar: ""
     });
 
     async function logout() {
@@ -33,7 +34,7 @@ export default function Profile() {
             setUser({
                 name: user.user_metadata.name || user.email?.split('@')[0],
                 email: user.email || "",
-                avatar: user.user_metadata.avatar_url || require('@/assets/images/profile.png')
+                avatar: user.user_metadata.avatar_url || ""
             });
         }
         return;
@@ -72,12 +73,16 @@ export default function Profile() {
                 return;
             }
             if (user) {
-                const { error } = await supabase.auth.updateUser({ data: { avatar_url: result.assets[0].uri } });
-                if (error) {
-                    console.log(error);
-                } else {
+                try {
+                    const url = await uploadMedia(result.assets[0].uri, `${user.id}/avatar.jpg`, 'image/jpeg');
+                    //the file name never changes, so add the time to stop phones showing the old picture
+                    const { error } = await supabase.auth.updateUser({ data: { avatar_url: `${url}?t=${Date.now()}` } });
+                    if (error) throw error;
                     Alert.alert("Success", "Your profile picture has been updated.");
                     fetchUser();
+                } catch (error) {
+                    console.log(error);
+                    Alert.alert("Error", "Your profile picture could not be updated. Please try again.");
                 }
             }
         }
@@ -91,7 +96,7 @@ export default function Profile() {
             
             <View className="flex-1 px-6 py-4 space-y-6">
                 <Image 
-                    source={{ uri: user.avatar }} 
+                    source={user.avatar ? { uri: user.avatar } : require('@/assets/images/profile.png')} 
                     className="w-32 h-32 rounded-full self-center mb-6"
                 />
                 <TouchableOpacity
