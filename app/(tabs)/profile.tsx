@@ -1,17 +1,21 @@
-import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import React, { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "@/lib/supabase-client";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from 'expo-image-picker';
+import { uploadMedia } from "@/lib/upload";
 
 export default function Profile() {
     const [user, setUser] = useState({
         name: "",
         email: "",
-        avatar: require('@/assets/images/profile.png')
+        avatar: ""
     });
+    //the name being typed, or null when the name is not being edited
+    const [draftName, setDraftName] = useState<string | null>(null);
+    const [savingName, setSavingName] = useState(false);
 
     async function logout() {
         const { error } = await supabase.auth.signOut();
@@ -33,7 +37,7 @@ export default function Profile() {
             setUser({
                 name: user.user_metadata.name || user.email?.split('@')[0],
                 email: user.email || "",
-                avatar: user.user_metadata.avatar_url || require('@/assets/images/profile.png')
+                avatar: user.user_metadata.avatar_url || ""
             });
         }
         return;
@@ -43,19 +47,23 @@ export default function Profile() {
         fetchUser();
     }, []);
 
-    const editName = async () => {
-        Alert.prompt("Edit Name", "Enter your new name", [
-            {text: "Cancel", style: "cancel"},
-            {text: "Save", onPress: async (newName?: string) => {
-                const { error } = await supabase.auth.updateUser({ data: { name: newName } });
-                if (error) {
-                    console.log(error);
-                } else {
-                    Alert.alert("Success", "Your name has been updated.");
-                    fetchUser();
-                }
-            }}
-        ]);
+    const saveName = async () => {
+        const name = draftName?.trim();
+        if (!name) {
+            Alert.alert("Please enter a name");
+            return;
+        }
+
+        setSavingName(true);
+        const { error } = await supabase.auth.updateUser({ data: { name } });
+        setSavingName(false);
+        if (error) {
+            console.log(error);
+            Alert.alert("Error", "Your name could not be updated. Please try again.");
+            return;
+        }
+        setUser(prev => ({ ...prev, name }));
+        setDraftName(null);
     };
 
     const editAvatar = async () => {
@@ -72,12 +80,16 @@ export default function Profile() {
                 return;
             }
             if (user) {
-                const { error } = await supabase.auth.updateUser({ data: { avatar_url: result.assets[0].uri } });
-                if (error) {
-                    console.log(error);
-                } else {
+                try {
+                    const url = await uploadMedia(result.assets[0].uri, `${user.id}/avatar.jpg`, 'image/jpeg');
+                    //the file name never changes, so add the time to stop phones showing the old picture
+                    const { error } = await supabase.auth.updateUser({ data: { avatar_url: `${url}?t=${Date.now()}` } });
+                    if (error) throw error;
                     Alert.alert("Success", "Your profile picture has been updated.");
                     fetchUser();
+                } catch (error) {
+                    console.log(error);
+                    Alert.alert("Error", "Your profile picture could not be updated. Please try again.");
                 }
             }
         }
@@ -91,7 +103,7 @@ export default function Profile() {
             
             <View className="flex-1 px-6 py-4 space-y-6">
                 <Image 
-                    source={{ uri: user.avatar }} 
+                    source={user.avatar ? { uri: user.avatar } : require('@/assets/images/profile.png')} 
                     className="w-32 h-32 rounded-full self-center mb-6"
                 />
                 <TouchableOpacity
@@ -103,10 +115,40 @@ export default function Profile() {
 
                 <Text className="text-lg font-semibold text-gray-900 mb-2">Name</Text>
                 <View className="rounded-xl p-4 border border-gray-200 flex-row items-center justify-between mb-6">
-                    <Text className="text-gray-900">{user.name}</Text>
-                    <TouchableOpacity onPress={editName}>
-                        <Ionicons name="pencil" size={20} color="gray" />
-                    </TouchableOpacity>
+                    {draftName === null ? (
+                        <>
+                            <Text className="text-gray-900 flex-1">{user.name}</Text>
+                            <TouchableOpacity onPress={() => setDraftName(user.name)} accessibilityLabel="Edit name" hitSlop={12}>
+                                <Ionicons name="pencil" size={20} color="gray" />
+                            </TouchableOpacity>
+                        </>
+                    ) : (
+                        <>
+                            <TextInput
+                                className="text-gray-900 flex-1 p-0"
+                                accessibilityLabel="Name"
+                                value={draftName}
+                                onChangeText={setDraftName}
+                                onSubmitEditing={saveName}
+                                editable={!savingName}
+                                returnKeyType="done"
+                                maxLength={50}
+                                autoFocus
+                            />
+                            {savingName ? (
+                                <ActivityIndicator size="small" color="#6366F1" />
+                            ) : (
+                                <View className="flex-row gap-3">
+                                    <TouchableOpacity onPress={() => setDraftName(null)} accessibilityLabel="Cancel" hitSlop={6}>
+                                        <Ionicons name="close" size={24} color="gray" />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity onPress={saveName} accessibilityLabel="Save name" hitSlop={6}>
+                                        <Ionicons name="checkmark" size={24} color="#6366F1" />
+                                    </TouchableOpacity>
+                                </View>
+                            )}
+                        </>
+                    )}
                 </View>
 
                 <Text className="text-lg font-semibold text-gray-900 mb-2">Email</Text>

@@ -6,7 +6,7 @@ SnapMap
 ## Project Scope
 This project aims to develop an app that allows users to store and share their memories by using real-life locations to be pinned on.
 
-SnapMap makes it possible for users to pin their memories in media such as photos and videos into an interactive map. Users can input a title and a description of the specific memory and store it in our app, making the memory more descriptive. Users will be able to search and filter location-based memories too if they want to find a specific memory to view. Extension features include social interactivity such as likes, comments and share functions as well as a privacy control for content visibility. The app will be built using React Native, Appwrite, Tailwind CSS and Google Maps API. 
+SnapMap makes it possible for users to pin their memories in media such as photos and videos into an interactive map. Users can input a title and a description of the specific memory and store it in our app, making the memory more descriptive. Users will be able to search and filter location-based memories too if they want to find a specific memory to view. Extension features include social interactivity such as likes, comments and share functions as well as a privacy control for content visibility. The app will be built using React Native, Appwrite, Tailwind CSS and MapLibre. 
 
 ## Motivation
 
@@ -15,7 +15,7 @@ In today's digital age, traditional diaries have largely been replaced by social
 ## Proposed Core Features
 
 1. Pin pictures and videos on a map (core): Saves new media by pinning it to the map with a title and description.
-2. View pinned media (core): Uses Google Maps API to display the media pinned by the user
+2. View pinned media (core): Uses MapLibre with OpenStreetMap data to display the media pinned by the user
 3. Search for pinned media (core): Let users search their memories they wanted to find when they wanted to share to others
 
 ## User Stories
@@ -29,10 +29,9 @@ In today's digital age, traditional diaries have largely been replaced by social
 
 1. React Native/ Expo (Frontend)
 2. Tailwind CSS (Frontend)
-3. Google Maps API (Frontend)
+3. MapLibre with OpenFreeMap tiles, using OpenStreetMap data (Frontend)
 4. Supabase (Authentication & Backend)
-5. Geoapify (Location Image)
-6. Git & Github (Version Control)
+5. Git & Github (Version Control)
 
 ## Development Plan
 

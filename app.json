@@ -2,6 +2,7 @@
   "expo": {
     "name": "SnapMap",
     "slug": "snapmap",
+    "owner": "snapmap",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.jpg",
@@ -16,6 +17,7 @@
       }
     },
     "android": {
+      "package": "com.gitt0629.snapmap",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#ffffff"
@@ -58,7 +60,9 @@
           "photosPermission": "Allow SnapMap to access your photos."
         }
       ],
-      "expo-video"
+      "expo-video",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
@@ -66,14 +70,14 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "08f10108-1e72-4142-854d-5f0963bde39b"
+        "projectId": "3f1f3522-b355-4d73-9179-b979abd04fed"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/08f10108-1e72-4142-854d-5f0963bde39b"
+      "url": "https://u.expo.dev/3f1f3522-b355-4d73-9179-b979abd04fed"
     }
   }
 }

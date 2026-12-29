@@ -1,9 +1,11 @@
-import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase-client';
 import { Snappy } from '@/types/Snappy';
-import { ResizeMode, Video } from 'expo-av';
+import MapWebView from '@/components/MapWebView';
+import SnappyVideo from '@/components/SnappyVideo';
 import { Ionicons } from '@expo/vector-icons';
 
 
@@ -15,7 +17,13 @@ export default function SnappyDetail() {
   const [isFavorite, setIsFavorite] = useState(false);
 
   
-  //TODO: Confirm users to delete snappy
+  const confirmDelete = () => {
+    Alert.alert("Delete this Snappy?", "This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: deleteSnappy },
+    ]);
+  };
+
   const deleteSnappy = async () => {
     if (!snappy) return;
 
@@ -78,6 +86,7 @@ export default function SnappyDetail() {
     if (error) {
       console.error(error);
       setSnappy(null);
+      setLoading(false);
       return;
     }
     setSnappy(data);
@@ -123,13 +132,7 @@ export default function SnappyDetail() {
             <View className="mb-4">
             {snappy.mediaUrl && (
               snappy.mediaUrl.includes('.mp4') ? (
-                <Video
-                  source={{ uri: snappy.mediaUrl }}
-                  style={{ width: '100%', height: 350, borderRadius: 10}}
-                  resizeMode={ResizeMode.CONTAIN}
-                  isLooping
-                  shouldPlay
-                />
+                <SnappyVideo uri={snappy.mediaUrl} contentFit="contain" />
               ) : (
                 <Image 
                   source={{ uri: snappy.mediaUrl }} 
@@ -168,12 +171,24 @@ export default function SnappyDetail() {
             </View> 
             <View className="flex-row justify-between mb-4">
               <Text className="text-xl text-gray-700 mb-4 font-bold">Location</Text>
-              <Image 
-                source={{ 
-                    uri: `https://maps.geoapify.com/v1/staticmap?style=osm-bright&width=600&height=400&center=lonlat:${snappy.longitude},${snappy.latitude}&zoom=16&marker=lonlat:${snappy.longitude},${snappy.latitude};color:%23ff0000;size:medium&apiKey=${process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY}`
-                }}
-                className="w-[200px] h-[200px] rounded-lg"
-                />
+              {snappy.latitude != null && snappy.longitude != null ? (
+                <View className="w-[200px] h-[200px] rounded-lg overflow-hidden" pointerEvents="none">
+                  <MapWebView
+                    interactive={false}
+                    data={{
+                      pins: [{
+                        id: snappy.id,
+                        title: snappy.title,
+                        date: snappy.date,
+                        latitude: snappy.latitude,
+                        longitude: snappy.longitude,
+                      }],
+                    }}
+                  />
+                </View>
+              ) : (
+                <Text className="text-lg font-medium">Not saved</Text>
+              )}
             </View>
           
 
@@ -193,7 +208,7 @@ export default function SnappyDetail() {
             </TouchableOpacity>
             <TouchableOpacity 
               className="flex-1 bg-red-500 p-4 rounded-lg"
-              onPress={deleteSnappy}
+              onPress={confirmDelete}
             >
               <Text className="text-white text-center font-semibold">Delete</Text>
             </TouchableOpacity>
