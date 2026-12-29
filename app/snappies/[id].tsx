@@ -1,10 +1,11 @@
-import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase-client';
 import { Snappy } from '@/types/Snappy';
 import MapWebView from '@/components/MapWebView';
-import { ResizeMode, Video } from 'expo-av';
+import SnappyVideo from '@/components/SnappyVideo';
 import { Ionicons } from '@expo/vector-icons';
 
 
@@ -131,13 +132,7 @@ export default function SnappyDetail() {
             <View className="mb-4">
             {snappy.mediaUrl && (
               snappy.mediaUrl.includes('.mp4') ? (
-                <Video
-                  source={{ uri: snappy.mediaUrl }}
-                  style={{ width: '100%', height: 350, borderRadius: 10}}
-                  resizeMode={ResizeMode.CONTAIN}
-                  isLooping
-                  shouldPlay
-                />
+                <SnappyVideo uri={snappy.mediaUrl} contentFit="contain" />
               ) : (
                 <Image 
                   source={{ uri: snappy.mediaUrl }} 

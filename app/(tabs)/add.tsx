@@ -1,4 +1,5 @@
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,7 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { getCoordinates } from "@/lib/location";
 import { uploadMedia } from "@/lib/upload";
-import { ResizeMode, Video } from "expo-av";
+import SnappyVideo from "@/components/SnappyVideo";
 import { tags } from "@/types/Snappy";
 
 
@@ -111,7 +112,7 @@ export default function Add() {
 
     return (
         <KeyboardAvoidingView className="flex-1 bg-white" behavior={Platform.OS === "ios" ? "padding" : "height"}>
-            <SafeAreaView>
+            <SafeAreaView className="flex-1">
                 <ScrollView>
                     <View className="px-6 pt-4 pb-2">
                         <Text className="text-3xl font-bold text-gray-900">Add a new Snappy</Text>
@@ -173,15 +174,7 @@ export default function Add() {
                                 <Text className="text-lg font-semibold text-gray-900 mb-2">Media</Text>
                                 {media && (
                                     media.includes('.mp4') ? (
-                                        <Video
-                                            source={{ uri: media }}
-                                            style={{ width: '100%', height: 350, borderRadius: 10, marginBottom: 24 }}
-                                            resizeMode={ResizeMode.COVER}
-                                            isLooping
-                                            shouldPlay
-                                            useNativeControls
-                                            isMuted={false}
-                                        />
+                                        <SnappyVideo uri={media} contentFit="cover" controls />
                                     ) : (
                                         <Image 
                                             source={{ uri: media }} 

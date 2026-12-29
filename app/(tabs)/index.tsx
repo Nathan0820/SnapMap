@@ -1,4 +1,5 @@
-import { FlatList, Image, SafeAreaView, Text, TouchableOpacity, View, TextInput } from "react-native";
+import { FlatList, Image, Text, TouchableOpacity, View, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { Snappy } from "@/types/Snappy";
