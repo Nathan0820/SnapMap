@@ -5,8 +5,8 @@ import React from "react";
 export default function TabLayout() {
     return (
         <Tabs screenOptions={{
-            tabBarActiveTintColor: "#6366F1",
-            tabBarInactiveTintColor: "#6366F1",
+            tabBarActiveTintColor: "#4f46e5",
+            tabBarInactiveTintColor: "#6b7280",
         }}>
             <Tabs.Screen 
                 name="index" 

@@ -1,8 +1,10 @@
-import { Alert, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase } from "@/lib/supabase-client";
+import Button from "@/components/Button";
+import Field from "@/components/Field";
 
 export default function Edit() {
     const { id } = useLocalSearchParams();
@@ -50,48 +52,16 @@ export default function Edit() {
     return (
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
             <SafeAreaView className="flex-1 bg-white">
-                <View className="p-4">
-                    <Text className="text-3xl font-bold">Edit</Text>
-                </View>
-                <View className="px-6 pb-4">
-                    <Text className="text-lg font-bold">Title</Text>
-                    <TextInput 
-                        className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200"
-                        placeholder="Enter a new title"
-                        placeholderTextColor="black"
-                        value={title} 
-                        onChangeText={setTitle} 
-                    />
-                </View>
-                <View className="px-6 pb-4">
-                    <Text className="text-lg font-bold">Description</Text>
-                    <TextInput
-                        className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200 h-32"
-                        placeholder="Enter a new description"
-                        placeholderTextColor="black"
-                        multiline={true}
-                        value={description} 
-                        onChangeText={setDescription} 
-                    />
-                </View>
-                <View className="px-6 pb-4">
-                    <Text className="text-lg font-bold">Location</Text>
-                    <TextInput
-                        className="bg-gray-50 rounded-xl p-4 text-gray-900 border border-gray-200"
-                        placeholder="Enter a new location"
-                        placeholderTextColor="black"
-                        value={location} 
-                        onChangeText={setLocation} 
-                    />
-                </View>
-                <View className="px-6 flex-row gap-3">
-                    <TouchableOpacity className="bg-emerald-500 rounded-xl justify-center py-4 mt-6 flex-1" onPress={handleEdit}>
-                        <Text className="text-white text-center font-semibold text-lg">Save</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity className="bg-red-500 rounded-xl justify-center py-4 mt-6 flex-1" onPress={() => router.back()}>
-                        <Text className="text-white text-center font-semibold text-lg">Cancel</Text>
-                    </TouchableOpacity>
-                </View>
+                <ScrollView contentContainerClassName="px-6 pt-4 pb-8" keyboardShouldPersistTaps="handled">
+                    <Text className="text-3xl font-bold text-gray-900 mb-6">Edit</Text>
+                    <Field label="Title" placeholder="Enter a new title" value={title} onChangeText={setTitle} />
+                    <Field label="Description" placeholder="Enter a new description" multiline value={description} onChangeText={setDescription} />
+                    <Field label="Location" placeholder="Enter a new location" value={location} onChangeText={setLocation} />
+                    <View className="flex-row gap-3 mt-2">
+                        <Button title="Cancel" variant="secondary" className="flex-1" onPress={() => router.back()} />
+                        <Button title="Save" className="flex-1" onPress={handleEdit} />
+                    </View>
+                </ScrollView>
             </SafeAreaView>
         </KeyboardAvoidingView>
     );

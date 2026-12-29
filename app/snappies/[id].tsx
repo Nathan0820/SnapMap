@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase-client';
 import { Snappy } from '@/types/Snappy';
 import MapWebView from '@/components/MapWebView';
 import SnappyVideo from '@/components/SnappyVideo';
+import Button from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
 
 
@@ -101,7 +102,7 @@ export default function SnappyDetail() {
   if (loading) {
     return (
       <SafeAreaView className="flex-1 bg-white justify-center items-center">
-        <ActivityIndicator size="large" color="#0000ff" />
+        <ActivityIndicator size="large" color="#4f46e5" />
       </SafeAreaView>
     );
   }
@@ -109,117 +110,93 @@ export default function SnappyDetail() {
   if (!snappy) {
     return (
       <SafeAreaView className="flex-1 bg-white justify-center items-center">
-        <Text className="text-lg text-gray-500">Snappy not found</Text>
+        <Text className="text-lg text-gray-600 mb-6">Snappy not found</Text>
+        <Button title="Back" variant="secondary" onPress={() => router.back()} />
       </SafeAreaView>
     );
   }
 
+  const [day, ...time] = snappy.date.split(' ');
+
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <ScrollView>
-        <View className="px-6 pt-4 pb-2">
-          <TouchableOpacity 
-            onPress={() => router.back()}
-            className="mb-2 p-3 bg-gray-100 rounded-lg self-start"
-          >
-            <Text className="font-medium">Back</Text>
-          </TouchableOpacity>
-        </View>
+      <View className="px-6 py-3 flex-row items-center justify-between">
+        <TouchableOpacity
+          className="w-11 h-11 items-center justify-center rounded-full bg-gray-100"
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Ionicons name="chevron-back" size={24} color="#111827" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          className={`w-11 h-11 items-center justify-center rounded-full ${isFavorite ? 'bg-red-50' : 'bg-gray-100'}`}
+          onPress={submitFavorite}
+          accessibilityRole="button"
+          accessibilityLabel="Favorite"
+          accessibilityState={{ selected: isFavorite }}
+        >
+          <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={24} color={isFavorite ? "#dc2626" : "#111827"} />
+        </TouchableOpacity>
+      </View>
 
-        <View className="px-6">
-          <Text className="text-3xl font-bold mb-6">{snappy.title}</Text>
-          <Text className="text-gray-500 mb-6">{snappy.tag}</Text>
-            <View className="mb-4">
-            {snappy.mediaUrl && (
-              snappy.mediaUrl.includes('.mp4') ? (
-                <SnappyVideo uri={snappy.mediaUrl} contentFit="contain" />
-              ) : (
-                <Image 
-                  source={{ uri: snappy.mediaUrl }} 
-                  className="w-full h-[350px] rounded-lg mb-6"
-                  resizeMode="cover"
-                />
-              )
-            )}
-            </View>
+      <ScrollView contentContainerClassName="px-6 pt-1 pb-8">
+        {snappy.mediaUrl && (
+          snappy.mediaUrl.includes('.mp4') ? (
+            <SnappyVideo uri={snappy.mediaUrl} contentFit="contain" />
+          ) : (
+            <Image
+              source={{ uri: snappy.mediaUrl }}
+              className="w-full h-[350px] rounded-2xl mb-5"
+              resizeMode="cover"
+            />
+          )
+        )}
 
-            <View className="pb-6 flex-row items-center justify-between">
-              <Text className="text-xl text-gray-700 mb-4 font-bold">Add to Favorites</Text>
-                <TouchableOpacity 
-                  className={`flex-row items-center p-3 rounded-lg ${isFavorite ? 'bg-red-100 border border-red-300' : 'bg-gray-100 border border-gray-500'}`}
-                  onPress={submitFavorite}
-                >
-                  <Ionicons 
-                    name={isFavorite ? "heart" : "heart-outline"} 
-                    size={24} 
-                    color={isFavorite ? "red" : "black"} 
-                  />
-                  <Text className={`ml-2 text-lg ${isFavorite ? 'text-red-600 font-semibold' : 'text-gray-600'}`}>
-                    {isFavorite ? 'Favorited' : 'Add'}
-                  </Text>
-                </TouchableOpacity>
-             </View>
-
-    
-            <View className="flex-row justify-between mb-4">
-              <Text className="text-xl text-gray-700 mb-4 font-bold">Date</Text>
-              <Text className="text-lg font-medium">{snappy.date.split(' ')[0]}</Text>
-            </View>
-            <View className="flex-row justify-between mb-4">
-              <Text className="text-xl text-gray-700 mb-4 font-bold">Time</Text>
-              <Text className="text-lg font-medium">{snappy.date.split(' ')[1]}</Text>
-            </View> 
-            <View className="flex-row justify-between mb-4">
-              <Text className="text-xl text-gray-700 mb-4 font-bold">Location</Text>
-              {snappy.latitude != null && snappy.longitude != null ? (
-                <View className="w-[200px] h-[200px] rounded-lg overflow-hidden" pointerEvents="none">
-                  <MapWebView
-                    interactive={false}
-                    data={{
-                      pins: [{
-                        id: snappy.id,
-                        title: snappy.title,
-                        date: snappy.date,
-                        latitude: snappy.latitude,
-                        longitude: snappy.longitude,
-                      }],
-                    }}
-                  />
-                </View>
-              ) : (
-                <Text className="text-lg font-medium">Not saved</Text>
-              )}
-            </View>
-          
-
-          <View className="mb-6">
-            <Text className="text-xl font-bold mb-3">Description</Text>
-            <Text className="text-base text-gray-700 leading-6">
-              {snappy.description}
-            </Text>
+        <Text className="text-3xl font-bold text-gray-900">{snappy.title}</Text>
+        <View className="flex-row flex-wrap items-center gap-x-4 gap-y-2 mt-3">
+          {!!snappy.tag && (
+            <Text className="px-3 py-1 rounded-full overflow-hidden bg-indigo-50 text-sm font-medium text-indigo-700">{snappy.tag}</Text>
+          )}
+          <View className="flex-row items-center gap-1.5">
+            <Ionicons name="calendar-outline" size={16} color="#6b7280" />
+            <Text className="text-sm text-gray-600">{day}</Text>
           </View>
-
-          <View className="flex-row gap-3 mb-8">
-            <TouchableOpacity 
-              className="flex-1 bg-blue-500 p-4 rounded-lg"
-              onPress={editSnappy}
-            >
-              <Text className="text-white text-center font-semibold">Edit</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              className="flex-1 bg-red-500 p-4 rounded-lg"
-              onPress={confirmDelete}
-            >
-              <Text className="text-white text-center font-semibold">Delete</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              className="flex-1 bg-emerald-500 p-4 rounded-lg"
-              onPress={shareSnappy}
-            >
-              <Text className="text-white text-center font-semibold">Share</Text>
-            </TouchableOpacity>
+          <View className="flex-row items-center gap-1.5">
+            <Ionicons name="time-outline" size={16} color="#6b7280" />
+            <Text className="text-sm text-gray-600">{time.join(' ')}</Text>
           </View>
         </View>
+
+        <Text className="text-xl font-semibold text-gray-900 mt-8 mb-2">Description</Text>
+        <Text className="text-base text-gray-700">{snappy.description}</Text>
+
+        <Text className="text-xl font-semibold text-gray-900 mt-8 mb-2">Location</Text>
+        <Text className="text-base text-gray-700 mb-3">{snappy.location}</Text>
+        {snappy.latitude != null && snappy.longitude != null ? (
+          <View className="w-full h-48 rounded-2xl overflow-hidden border border-gray-200" pointerEvents="none">
+            <MapWebView
+              interactive={false}
+              data={{
+                pins: [{
+                  id: snappy.id,
+                  title: snappy.title,
+                  date: snappy.date,
+                  latitude: snappy.latitude,
+                  longitude: snappy.longitude,
+                }],
+              }}
+            />
+          </View>
+        ) : (
+          <Text className="text-base text-gray-600">Not pinned on the map</Text>
+        )}
+
+        <View className="flex-row gap-3 mt-8">
+          <Button title="Edit" icon="create-outline" className="flex-1" onPress={editSnappy} />
+          <Button title="Share" icon="share-outline" variant="secondary" className="flex-1" onPress={shareSnappy} />
+        </View>
+        <Button title="Delete" icon="trash-outline" variant="danger" className="mt-3" onPress={confirmDelete} />
       </ScrollView>
     </SafeAreaView>
   );
